@@ -1,0 +1,557 @@
+{
+	"info": {
+		"_postman_id": "66f1fe97-cac0-4e79-a715-e43ceea11b01",
+		"name": "MusicApp",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "17727152"
+	},
+	"item": [
+		{
+			"name": "Autenticación",
+			"item": [
+				{
+					"name": "Login de Usuario",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 OK\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Login successful and auth token is present\", function () {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson.success).to.be.true;\r",
+									"    pm.expect(responseJson.data).to.have.property('token');\r",
+									"    // Guardar el token en la variable de entorno authToken\r",
+									"    pm.environment.set(\"authToken\", responseJson.data.token);\r",
+									"    console.log(\"Auth Token guardado: \" + pm.environment.get(\"authToken\"));\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"email\": \"tu_email@example.com\",\r\n  \"password\": \"tu_contraseña_segura\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseURL}}/api/auth/login",
+							"host": [
+								"{{baseURL}}"
+							],
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Búsqueda de Canciones",
+			"item": [
+				{
+					"name": "Buscar Canción",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 OK\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response is successful\", function () {\r",
+									"    pm.expect(pm.response.json().success).to.be.true;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Search results contain expected song details\", function () {\r",
+									"    const responseData = pm.response.json().data;\r",
+									"    pm.expect(responseData).to.be.an('array').and.to.not.be.empty;\r",
+									"    // Ajusta \"Bohemian Rhapsody\" y \"Queen\" a la canción real que buscas\r",
+									"    pm.expect(responseData[0]).to.have.property('title', 'Bohemian Rhapsody');\r",
+									"    pm.expect(responseData[0]).to.have.property('artist', 'Queen');\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseURL}}/api/songs/search?Key=query&Value=Bohemian Rhapsody",
+							"host": [
+								"{{baseURL}}"
+							],
+							"path": [
+								"api",
+								"songs",
+								"search"
+							],
+							"query": [
+								{
+									"key": "Key",
+									"value": "query"
+								},
+								{
+									"key": "Value",
+									"value": "Bohemian Rhapsody"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Buscar Canción - Sin Resultados",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200 OK\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response is successful even with no results\", function () {\r",
+									"    pm.expect(pm.response.json().success).to.be.true;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Search results data is an empty array\", function () {\r",
+									"    pm.expect(pm.response.json().data).to.be.an('array').and.to.be.empty;\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseURL}}/api/songs/search?Key=query&Value=CancionInexistente123456789",
+							"host": [
+								"{{baseURL}}"
+							],
+							"path": [
+								"api",
+								"songs",
+								"search"
+							],
+							"query": [
+								{
+									"key": "Key",
+									"value": "query"
+								},
+								{
+									"key": "Value",
+									"value": "CancionInexistente123456789"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Buscar Canción - Error de Parámetro",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 400 Bad Request\", function () {\r",
+									"    pm.response.to.have.status(400);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response indicates failure\", function () {\r",
+									"    pm.expect(pm.response.json().success).to.be.false;\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Error message is as expected (MISSING_PARAMETER)\", function () {\r",
+									"    const responseJson = pm.response.json();\r",
+									"    pm.expect(responseJson.error).to.have.property('code', 'MISSING_PARAMETER');\r",
+									"    pm.expect(responseJson.error.message).to.include(\"query\"); // Aseguramos que el mensaje mencione el parámetro 'query'\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseURL}}/api/songs/search",
+							"host": [
+								"{{baseURL}}"
+							],
+							"path": [
+								"api",
+								"songs",
+								"search"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Listas de Reproducción Recomendadas",
+			"item": [
+				{
+					"name": "Obtener recomendaciones exitosas",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Código 200 OK\", () => {\r",
+									"  pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Contiene al menos una playlist\", () => {\r",
+									"  const json = pm.response.json();\r",
+									"  pm.expect(json.playlists.length).to.be.above(0);\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}",
+								"type": "text"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "https://api.tuapp.com/recommendations?user_id={{musick_id}}",
+							"protocol": "https",
+							"host": [
+								"api",
+								"tuapp",
+								"com"
+							],
+							"path": [
+								"recommendations"
+							],
+							"query": [
+								{
+									"key": "user_id",
+									"value": "{{musick_id}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Usuario sin historial (lista vacía)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Código 200 OK\", () => {\r",
+									"  pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Lista vacía o mensaje de no recomendaciones\", () => {\r",
+									"  const json = pm.response.json();\r",
+									"  pm.expect(json.playlists.length).to.eql(0);\r",
+									"  pm.expect(json.message).to.include(\"No recommendations\");\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": []
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Biblioteca del Usuario",
+			"item": [
+				{
+					"name": "Guardar canción",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Canción guardada correctamente\", () => {\r",
+									"  const json = pm.response.json();\r",
+									"  pm.expect(json.success).to.be.true;\r",
+									"});"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"user_id\": \"{{musick_id}}\",\r\n  \"track_id\": \"{{track_id}}\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://api.tuapp.com/library/save",
+							"protocol": "https",
+							"host": [
+								"api",
+								"tuapp",
+								"com"
+							],
+							"path": [
+								"library",
+								"save"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Obtener biblioteca en otro dispositivo",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Biblioteca sincronizada\", () => {\r",
+									"  const json = pm.response.json();\r",
+									"  pm.expect(json.tracks).to.include(pm.variables.get(\"track_id\"));\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "https://api.tuapp.com/library?user_id={{musick_id}}",
+							"protocol": "https",
+							"host": [
+								"api",
+								"tuapp",
+								"com"
+							],
+							"path": [
+								"library"
+							],
+							"query": [
+								{
+									"key": "user_id",
+									"value": "{{musick_id}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Crear playlist",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Playlist creada\", () => {\r",
+									"  const json = pm.response.json();\r",
+									"  pm.expect(json.playlist_id).to.exist;\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"user_id\": \"{{musick_id}}\",\r\n  \"name\": \"Mi Playlist Nueva\",\r\n  \"tracks\": [\"{{track_id}}\"]\r\n}\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "https://api.tuapp.com/playlists/create",
+							"protocol": "https",
+							"host": [
+								"api",
+								"tuapp",
+								"com"
+							],
+							"path": [
+								"playlists",
+								"create"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Validar sincronización de playlist",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Playlist sincronizada\", () => {\r",
+									"  const json = pm.response.json();\r",
+									"  pm.expect(json.playlists.some(p => p.name === \"Mi Playlist Nueva\")).to.be.true;\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "https://api.tuapp.com/playlists?user_id={{musick_id}}",
+							"protocol": "https",
+							"host": [
+								"api",
+								"tuapp",
+								"com"
+							],
+							"path": [
+								"playlists"
+							],
+							"query": [
+								{
+									"key": "user_id",
+									"value": "{{musick_id}}"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{access_token}}",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	]
+}

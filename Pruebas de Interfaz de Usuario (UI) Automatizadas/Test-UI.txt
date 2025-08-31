@@ -1,0 +1,14 @@
+# Proyecto de Pruebas Automatizadas UI — APK Externa (rimusic-0-6-76)
+
+Este proyecto contiene una suite de pruebas automatizadas para validar la navegación, comportamiento y contenido visual de la aplicación `rimusic-0-6-76.apk` utilizando **Espresso** y **UIAutomator**.
+
+## 🧰 Herramientas y Tecnologías
+
+- **Lenguaje:** Kotlin
+- **Frameworks de prueba:** Espresso, UIAutomator
+- **Runner:** AndroidJUnitRunner
+- **IDE:** Android Studio
+- **Gradle DSL:** Kotlin (`build.gradle.kts`)
+- **Target APK:** rimusic-0-6-76.apk (black-box testing)
+
+NOTA: APP MUSIC ERA UN SOFRTWARE QUE INTENTABA HACER DESDE 0 Y HACERLE LAS PRUEBAS Y RIMUSICUITTESTSUIT ES EL QUE IMPLMENTE CON LA APK RIMUSIC 
